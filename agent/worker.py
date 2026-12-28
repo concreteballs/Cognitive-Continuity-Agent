@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from agent.state import StateError, TaskLedger, ensure_project_memory
+from agent.state import StateError, TaskLedger, atomic_write_json, ensure_project_memory
 
 VERSION = "0.2.0"
 PROTOCOL_VERSION = "1"
@@ -167,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
     task_id = str(report["task_id"])
     safe_id = task_id if TASK_ID_RE.fullmatch(task_id) else "invalid-task"
     path = out_dir / f"{safe_id}-{report['run_id']}.json"
-    path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    atomic_write_json(path, report)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report["status"] in {"completed", "duplicate_skipped"} else 1
 
