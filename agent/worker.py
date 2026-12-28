@@ -145,9 +145,20 @@ def run_task(task: Any, state_dir: str | Path | None = None) -> dict[str, Any]:
         "results": results,
         "errors": errors,
     }
-    if ledger is not None and status != "rejected":
-        ledger.finish(str(task_id), status, report_path, run_id)
     return report
+
+
+def finalize_report(report: dict[str, Any], state_dir: str | Path, report_path: str | Path) -> None:
+    """Mark a task terminal only after its report has been successfully written."""
+    if report["status"] in {"rejected", "duplicate_skipped"}:
+        return
+    ledger = TaskLedger(state_dir)
+    ledger.finish(
+        str(report["task_id"]),
+        str(report["status"]),
+        str(report_path),
+        str(report["run_id"]),
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -168,6 +179,8 @@ def main(argv: list[str] | None = None) -> int:
     safe_id = task_id if TASK_ID_RE.fullmatch(task_id) else "invalid-task"
     path = out_dir / f"{safe_id}-{report['run_id']}.json"
     atomic_write_json(path, report)
+    if report["status"] not in {"rejected", "duplicate_skipped"}:
+        finalize_report(report, args.state_dir, path)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report["status"] in {"completed", "duplicate_skipped"} else 1
 
