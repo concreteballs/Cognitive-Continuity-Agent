@@ -4,7 +4,22 @@ from pathlib import Path
 
 from agent.state import ensure_project_memory, TaskLedger
 from agent.tools import execute_tool, tool_catalog
-from tests.test_research import bundle
+
+
+def bundle():
+    return {
+        "schema_version": 1,
+        "research_id": "tool-test",
+        "question": "Does the supplied evidence support the claim?",
+        "sources": [
+            {"source_id": "s1", "title": "Example source", "url": "https://example.org/source", "source_type": "primary"}
+        ],
+        "claims": [
+            {"claim_id": "c1", "claim_type": "hypothesis", "statement": "A test claim.", "evidence": [
+                {"source_id": "s1", "relation": "supports", "excerpt": "Example excerpt."}
+            ]}
+        ]
+    }
 
 
 class ToolRegistryTests(unittest.TestCase):
