@@ -8,29 +8,53 @@ This project does not claim to copy or transfer a ChatGPT model, its weights, hi
 
 ## Current status
 
-Foundation plus first persistent-state implementation. The worker is deterministic and offline, with a tiny allowlist and JSON task/report contracts. It has no paid model API and does not execute generated code, modify itself, or control a browser.
+The worker is deterministic and does not require a model API. ChatGPT can coordinate it by committing a JSON task to the Git inbox. GitHub Actions starts a temporary VM, validates the task, executes only fixed-schema allowlisted tools, persists the task ledger, and uploads a report artifact.
+
+Current tools are read-only:
+- `echo` — deterministic connectivity check;
+- `research_review` — offline evidence review of a supplied bundle; it does not fetch URLs or verify quotations;
+- `project_status` — returns counts and schema versions, not raw project memory.
+
+No shell, browser, arbitrary code execution, external messaging, or model-generated tool implementation is enabled.
 
 ## Layout
 
 - docs/IMPLEMENTATION_PLAN.md — grouped implementation plan and pass estimates
 - docs/ARCHITECTURE.md — components, persistence, and data flow
-- docs/PROTOCOL.md — task, report, and state contracts
+- docs/PROTOCOL.md — task, report, tool, and state contracts
 - docs/SECURITY.md — threat model and safeguards
 - docs/ROADMAP.md — implementation stages
-- agent/ — worker and state store
+- agent/ — worker, state store, and fixed tool registry
 - state/ — public, versioned project memory and task ledger
+- tasks/inbox/ — committed JSON tasks that trigger one worker run
+- tasks/examples/ — manual examples
 - tests/ — offline tests
-- .github/workflows/agent.yml — manual Actions run with state persistence
+- .github/workflows/agent.yml — Git inbox trigger and manual Actions run
 - .github/workflows/tests.yml — automated tests
+- .github/workflows/research.yml — standalone evidence review
+
+## Submit a task
+
+Commit exactly one JSON task file to `tasks/inbox/` on `main`. That commit starts one GitHub Actions run. The repository is public: task files must contain no private information, credentials, or session data.
+
+The manual workflow remains available at GitHub Actions → Cognitive Continuity Agent → Run workflow.
 
 ## Local test
 
 Requires Python 3.11+.
 
     python -m agent.worker --task tasks/examples/hello.json --out reports --state-dir state
-    python -m unittest discover -s tests -v\n\nResearch bundle review (offline; source URLs are not fetched):\n\n    python -m agent.research --input tasks/examples/research_bundle.json --out research/reports\n\nThe same review can be started from GitHub Actions → Research Review → Run workflow. The example bundle contains placeholders, not verified evidence; replace them only after checking real sources.
+    python -m unittest discover -s tests -v
 
-The worker is infrastructure, not an intelligent model by itself. A provider adapter may be added later only after cost, data handling, and permissions are agreed.
+Research bundle review (offline; source URLs are not fetched):
+
+    python -m agent.research --input tasks/examples/research_bundle.json --out research/reports
+
+The example research bundle contains placeholders, not verified evidence; replace them only after checking real sources.
+
+## Model API
+
+A model API is not required for ChatGPT to coordinate this worker through GitHub. A model adapter may be added later if autonomous model reasoning becomes useful. No provider is enabled by default and no API key is currently required.
 
 ## Public repository warning
 
