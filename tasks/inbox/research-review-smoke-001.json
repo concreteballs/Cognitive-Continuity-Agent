@@ -1,0 +1,76 @@
+{
+  "protocol_version": "1",
+  "task_id": "research-review-smoke-001",
+  "idempotency_key": "research-review-smoke-001-v1",
+  "created_at": "2026-12-28T00:00:00Z",
+  "expires_at": "2027-01-07T00:00:00Z",
+  "objective": "Smoke-test the registered research_review tool using explicitly synthetic, non-factual fixture data. Verify that contradictions and evidence gaps remain visible. Do not fetch URLs or treat the fixture as real research.",
+  "actions": [
+    {
+      "name": "research_review",
+      "args": {
+        "bundle": {
+          "schema_version": 1,
+          "research_id": "synthetic-tool-check-001",
+          "question": "Synthetic fixture: does the evidence-review tool preserve support, contradiction, and evidence gaps?",
+          "sources": [
+            {
+              "source_id": "synthetic-primary",
+              "title": "Synthetic primary-source placeholder",
+              "url": "https://example.org/synthetic-primary",
+              "source_type": "primary"
+            },
+            {
+              "source_id": "synthetic-secondary",
+              "title": "Synthetic secondary-source placeholder",
+              "url": "https://example.net/synthetic-secondary",
+              "source_type": "secondary"
+            }
+          ],
+          "claims": [
+            {
+              "claim_id": "claim-supported",
+              "claim_type": "fact",
+              "statement": "Synthetic claim A has one supplied supporting reference.",
+              "evidence": [
+                {
+                  "source_id": "synthetic-primary",
+                  "relation": "supports",
+                  "excerpt": "Synthetic excerpt supporting claim A."
+                }
+              ]
+            },
+            {
+              "claim_id": "claim-mixed",
+              "claim_type": "hypothesis",
+              "statement": "Synthetic claim B has conflicting supplied references.",
+              "evidence": [
+                {
+                  "source_id": "synthetic-primary",
+                  "relation": "supports",
+                  "excerpt": "Synthetic excerpt supporting claim B."
+                },
+                {
+                  "source_id": "synthetic-secondary",
+                  "relation": "contradicts",
+                  "excerpt": "Synthetic excerpt contradicting claim B."
+                }
+              ]
+            },
+            {
+              "claim_id": "claim-gap",
+              "claim_type": "unknown",
+              "statement": "Synthetic claim C has no supplied evidence.",
+              "evidence": []
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "limits": {
+    "max_actions": 1,
+    "max_output_chars": 10000
+  },
+  "requested_by": "chatgpt-coordinator"
+}
