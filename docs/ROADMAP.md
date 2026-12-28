@@ -13,7 +13,7 @@
 - [x] Duplicate and changed-payload detection.
 - [x] Restart/retry behavior covered by unit tests.
 - [x] Workflow configured to persist public state.
-- [ ] Verify state persistence across two separate worker runs triggered by the Git inbox.
+- [x] Verify state persistence across two separate worker runs triggered by the Git inbox.
 
 ## Stage 2 — research core
 - [x] Research bundle schema and structural validator.
@@ -31,8 +31,8 @@
 - [x] Read-only project status tool that returns counts, not raw memory.
 - [x] Bounded tool outputs and tests for malformed inputs and unknown tools.
 - [x] Git task inbox: one JSON task commit under tasks/inbox/ triggers one temporary Actions run.
-- [ ] Verify two-run handoff: first run persists state; second run reads the persisted state.
-- [ ] Read and inspect the resulting report artifact from a completed inbox task.
+- [x] Verify two-run handoff: first run persists state; second run reads the persisted state.
+- [x] Read and inspect the resulting report artifact from a completed inbox task.
 
 ## Stage 4 — optional model adapter
 - [ ] Provider-neutral model interface, only if autonomous model reasoning is useful.
