@@ -22,19 +22,32 @@ jobs:
           python -m agent.discussion_discovery \
             --config config/discussion_discovery.json \
             --output "$RUNNER_TEMP/discussions.jsonl" > "$RUNNER_TEMP/discovery-summary.json"
+      - name: Analyze public writing patterns and connector signals
+        run: |
+          python -m agent.participant_analysis \
+            --input "$RUNNER_TEMP/discussions.jsonl" \
+            --output "$RUNNER_TEMP/participant-triage.json"
       - name: Build readable report
         run: |
-          python - "$RUNNER_TEMP/discussions.jsonl" "$RUNNER_TEMP/discussion-report.md" <<'PY'
+          python - "$RUNNER_TEMP/discussions.jsonl" "$RUNNER_TEMP/discussion-report.md" "$RUNNER_TEMP/participant-triage.json" <<'PY'
           import json, sys
           from collections import Counter
           rows = [json.loads(line) for line in open(sys.argv[1], encoding="utf-8") if line.strip()]
+          participants = json.load(open(sys.argv[3], encoding="utf-8"))["participants"]
           counts = Counter(row["provider"] for row in rows)
           with open(sys.argv[2], "w", encoding="utf-8") as out:
               out.write("# Public discussion discovery\n\n")
-              out.write(f"Found **{len(rows)} unique records**. This is a lead list, not an endorsement score.\n\n")
+              out.write(f"Found **{len(rows)} unique records**. Participant scores are heuristic triage signals, not identity or authority claims.\n\n")
               for provider, count in sorted(counts.items()):
                   out.write(f"- {provider}: {count}\n")
-              out.write("\n## Results\n\n")
+              out.write("\n## Participant pattern triage\n\n")
+              for p in participants:
+                  out.write(f"### {p['public_author_label']} ({p['provider']})\n\n")
+                  out.write(f"- Connector signal: {p['connector_signal_score']}/100; technical writing signal: {p['expertise_style_score']}/100; confidence: {p['confidence']}\n")
+                  out.write(f"- Public results seen: {p['posts_or_threads_seen']}; search-theme breadth: {p['query_breadth']}\n")
+                  out.write(f"- Evidence: {', '.join(p['evidence_urls'])}\n")
+                  out.write(f"- Caution: {p['interpretation']}\n\n")
+              out.write("## Discussion results\n\n")
               for row in rows:
                   out.write(f"### [{row['title'] or '(untitled)'}]({row['url']})\n\n")
                   out.write(f"- Venue: {row['venue']}\n- Source: {row['provider']}\n- Query: {row['query']}\n")
@@ -42,7 +55,7 @@ jobs:
                   if row["description"]:
                       out.write(row["description"][:600] + "\n\n")
           with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-              summary.write(f"## Public discussion discovery\n\n- Unique records: **{len(rows)}**\n")
+              summary.write(f"## Public discussion discovery\n\n- Unique records: **{len(rows)}**\n- Participant pattern groups: **{len(participants)}**\n")
               for provider, count in sorted(counts.items()):
                   summary.write(f"- {provider}: {count}\n")
           PY
@@ -50,8 +63,9 @@ jobs:
         with:
           name: public-discussion-results
           path: |
-            ${{ runner.temp }}/discussions.jsonl
-            ${{ runner.temp }}/discussion-report.md
-            ${{ runner.temp }}/discovery-summary.json
+            \${{ runner.temp }}/discussions.jsonl
+            \${{ runner.temp }}/discussion-report.md
+            \${{ runner.temp }}/participant-triage.json
+            \${{ runner.temp }}/discovery-summary.json
           retention-days: 14
           if-no-files-found: error
