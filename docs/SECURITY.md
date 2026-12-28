@@ -37,3 +37,10 @@ The bridge should have only the permissions needed to deliver reports to one sel
 Pin third-party actions to full commit SHAs before production use. Avoid running untrusted pull-request code with secrets. Set explicit permissions, timeouts, and concurrency. Never give the worker repository administration rights.
 
 The initial allowlist reduces attack surface but is not a sandbox against compromised dependencies or workflow configuration. Push-triggered inbox tasks are accepted only from commits to `main` under `tasks/inbox/*.json`; repository write access is therefore the gate for task submission.
+
+
+## Telegram research adapter
+
+The optional MTProto collector is standalone and must not run in GitHub Actions. Its session, consent manifest, and SQLite message database are local-only and must remain outside the public repository. The collector accepts only explicitly named sources, caps requested history per source, filters stored messages to sender IDs listed in the consent manifest, and emits counts rather than message text. It has no global search, source discovery, proxy rotation, rate-limit bypass, or cloud upload.
+
+The manifest is an operator attestation, not proof of valid consent. Do not collect or process content unless access is authorized and all relevant users have given the required individual, informed, affirmative, continuing consent for the exact content/context and intended AI processing. Consent must also cover any transfer to an external model or service. A low message count is not a legal safe harbour. See docs/TELEGRAM_RESEARCH.md and Telegram's current API, Content Licensing, and Bot Developer terms.
