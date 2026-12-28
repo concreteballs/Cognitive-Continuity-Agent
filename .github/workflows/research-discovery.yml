@@ -1,0 +1,48 @@
+name: Research Resource Discovery
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: research-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Discover public research resources
+        run: |
+          python -m agent.research_discovery \
+            --config config/research_discovery.json \
+            --output "$RUNNER_TEMP/discovered-resources.jsonl"
+      - name: Summarize discovery
+        run: |
+          python - "$RUNNER_TEMP/discovered-resources.jsonl" <<'PY'
+          import json, sys
+          from collections import Counter
+          rows = [json.loads(line) for line in open(sys.argv[1], encoding="utf-8") if line.strip()]
+          counts = Counter(row["provider"] for row in rows)
+          with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("# Research resource discovery\n\n")
+              summary.write(f"- Unique records: **{len(rows)}**\n")
+              for provider, count in sorted(counts.items()):
+                  summary.write(f"- {provider}: {count}\n")
+              summary.write("\nFull metadata is attached as the `research-discovery` artifact.\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-discovery
+          path: ${{ runner.temp }}/discovered-resources.jsonl
+          retention-days: 14
+          if-no-files-found: error
