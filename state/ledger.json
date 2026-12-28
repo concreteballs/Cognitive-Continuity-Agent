@@ -10,6 +10,16 @@
       "status": "completed",
       "task_sha256": "2afd351e8d3def1fe0ec41a7809c26831cfa94707039a0e27baf3b3c83f17703",
       "updated_at": "2026-12-28T17:03:38Z"
+    },
+    "bootstrap-status-003": {
+      "attempts": 1,
+      "first_seen_at": "2026-12-28T17:04:15Z",
+      "idempotency_key": "bootstrap-status-003-v1",
+      "last_run_id": "run-6bc27dfb3d984cb6",
+      "report_path": "reports/bootstrap-status-003-run-6bc27dfb3d984cb6.json",
+      "status": "completed",
+      "task_sha256": "5f7c4e9255703e6e0d6ed46bcc2d84105a247c4419782177a0a9d248cc89388f",
+      "updated_at": "2026-12-28T17:04:15Z"
     }
   }
 }
