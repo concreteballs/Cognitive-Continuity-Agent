@@ -54,7 +54,7 @@ The example research bundle contains placeholders, not verified evidence; replac
 
 ## Telegram research adapter
 
-An optional local-only MTProto collector is available in `agent/telegram_collector.py`. It is not enabled in GitHub Actions and is not registered as a worker tool. It accepts only explicitly named sources, requires an operator consent manifest, filters stored messages to listed consenting senders, and writes to a local SQLite database outside the repository. It has no global search, arbitrary group discovery, proxy rotation, rate-limit bypass, or cloud upload. See `docs/TELEGRAM_RESEARCH.md` for setup and the important Telegram terms/consent limitations. The manifest is an operational gate, not proof of legal consent. Never commit Telegram session files, consent records, databases, or message content.
+`agent/telegram_collector.py` is a separate, consent-gated adapter only for narrowly authorized Telegram research. It is not a general group scraper and will not be expanded to bypass participant-consent requirements. See `docs/TELEGRAM_RESEARCH.md`. For automatic collection from public technical/scientific feeds, use `agent/research_sources.py`; see `docs/OPEN_RESEARCH_SOURCES.md`. It collects feed metadata locally and is not part of the Actions worker.
 
 ## Model API
 
