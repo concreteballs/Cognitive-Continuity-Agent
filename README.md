@@ -8,7 +8,7 @@ This project does not claim to copy or transfer a ChatGPT model, its weights, hi
 
 ## Current status
 
-The worker is deterministic and does not require a model API. ChatGPT can coordinate it by committing a JSON task to the Git inbox. GitHub Actions starts a temporary VM, validates the task, executes only fixed-schema allowlisted tools, persists the task ledger, and uploads a report artifact.
+The worker is deterministic (version 0.3.0) and does not require a model API. ChatGPT can coordinate it by committing a JSON task to the Git inbox. The Git inbox, report artifact, and state restoration have been exercised across two separate successful Actions runs. GitHub Actions starts a temporary VM, validates the task, executes only fixed-schema allowlisted tools, persists the task ledger, and uploads a report artifact.
 
 Current tools are read-only:
 - `echo` — deterministic connectivity check;
