@@ -54,7 +54,7 @@ The example research bundle contains placeholders, not verified evidence; replac
 
 ## Telegram research adapter
 
-`agent/telegram_collector.py` is a separate, consent-gated adapter only for narrowly authorized Telegram research. It is not a general group scraper and will not be expanded to bypass participant-consent requirements. See `docs/TELEGRAM_RESEARCH.md`. For automatic collection from public technical/scientific feeds, use `agent/research_sources.py`; see `docs/OPEN_RESEARCH_SOURCES.md`. It collects feed metadata locally and is not part of the Actions worker.
+`agent/telegram_collector.py` is a separate, consent-gated adapter only for narrowly authorized Telegram research. It is not a general group scraper and will not be expanded to bypass participant-consent requirements. See `docs/TELEGRAM_RESEARCH.md`. For automatic discovery of public research papers and code repositories, use `agent/research_discovery.py`; see `docs/RESEARCH_DISCOVERY.md`. It queries Crossref, arXiv, and GitHub's official APIs and stores metadata locally. For collecting entries from known RSS/Atom feeds, use `agent/research_sources.py`; see `docs/OPEN_RESEARCH_SOURCES.md`. Neither module is part of the Actions worker.
 
 ## Model API
 
