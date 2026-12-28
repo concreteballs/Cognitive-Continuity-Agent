@@ -28,7 +28,7 @@ Foundation plus first persistent-state implementation. The worker is determinist
 Requires Python 3.11+.
 
     python -m agent.worker --task tasks/examples/hello.json --out reports --state-dir state
-    python -m unittest discover -s tests -v
+    python -m unittest discover -s tests -v\n\nResearch bundle review (offline; source URLs are not fetched):\n\n    python -m agent.research --input tasks/examples/research_bundle.json --out research/reports\n\nThe same review can be started from GitHub Actions → Research Review → Run workflow. The example bundle contains placeholders, not verified evidence; replace them only after checking real sources.
 
 The worker is infrastructure, not an intelligent model by itself. A provider adapter may be added later only after cost, data handling, and permissions are agreed.
 
