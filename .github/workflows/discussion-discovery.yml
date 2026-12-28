@@ -1,5 +1,13 @@
 name: Public Discussion Discovery
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "agent/discussion_discovery.py"
+      - "agent/participant_analysis.py"
+      - "config/discussion_discovery.json"
+      - ".github/workflows/discussion-discovery.yml"
   workflow_dispatch:
   schedule:
     - cron: "47 6 * * 1"
@@ -36,28 +44,28 @@ jobs:
           participants = json.load(open(sys.argv[3], encoding="utf-8"))["participants"]
           counts = Counter(row["provider"] for row in rows)
           with open(sys.argv[2], "w", encoding="utf-8") as out:
-              out.write("# Public discussion discovery\n\n")
-              out.write(f"Found **{len(rows)} unique records**. Participant scores are heuristic triage signals, not identity or authority claims.\n\n")
+              out.write("# Public discussion discovery\\n\\n")
+              out.write(f"Found **{len(rows)} unique records**. Participant scores are heuristic triage signals, not identity or authority claims.\\n\\n")
               for provider, count in sorted(counts.items()):
-                  out.write(f"- {provider}: {count}\n")
-              out.write("\n## Participant pattern triage\n\n")
+                  out.write(f"- {provider}: {count}\\n")
+              out.write("\\n## Participant pattern triage\\n\\n")
               for p in participants:
-                  out.write(f"### {p['public_author_label']} ({p['provider']})\n\n")
-                  out.write(f"- Connector signal: {p['connector_signal_score']}/100; technical writing signal: {p['expertise_style_score']}/100; confidence: {p['confidence']}\n")
-                  out.write(f"- Public results seen: {p['posts_or_threads_seen']}; search-theme breadth: {p['query_breadth']}\n")
-                  out.write(f"- Evidence: {', '.join(p['evidence_urls'])}\n")
-                  out.write(f"- Caution: {p['interpretation']}\n\n")
-              out.write("## Discussion results\n\n")
+                  out.write(f"### {p['public_author_label']} ({p['provider']})\\n\\n")
+                  out.write(f"- Connector signal: {p['connector_signal_score']}/100; technical writing signal: {p['expertise_style_score']}/100; confidence: {p['confidence']}\\n")
+                  out.write(f"- Public results seen: {p['posts_or_threads_seen']}; search-theme breadth: {p['query_breadth']}\\n")
+                  out.write(f"- Evidence: {', '.join(p['evidence_urls'])}\\n")
+                  out.write(f"- Caution: {p['interpretation']}\\n\\n")
+              out.write("## Discussion results\\n\\n")
               for row in rows:
-                  out.write(f"### [{row['title'] or '(untitled)'}]({row['url']})\n\n")
-                  out.write(f"- Venue: {row['venue']}\n- Source: {row['provider']}\n- Query: {row['query']}\n")
-                  out.write(f"- Last activity: {row['last_activity']}\n- Replies: {row['reply_count']}\n\n")
+                  out.write(f"### [{row['title'] or '(untitled)'}]({row['url']})\\n\\n")
+                  out.write(f"- Venue: {row['venue']}\\n- Source: {row['provider']}\\n- Query: {row['query']}\\n")
+                  out.write(f"- Last activity: {row['last_activity']}\\n- Replies: {row['reply_count']}\\n\\n")
                   if row["description"]:
-                      out.write(row["description"][:600] + "\n\n")
+                      out.write(row["description"][:600] + "\\n\\n")
           with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-              summary.write(f"## Public discussion discovery\n\n- Unique records: **{len(rows)}**\n- Participant pattern groups: **{len(participants)}**\n")
+              summary.write(f"## Public discussion discovery\\n\\n- Unique records: **{len(rows)}**\\n- Participant pattern groups: **{len(participants)}**\\n")
               for provider, count in sorted(counts.items()):
-                  summary.write(f"- {provider}: {count}\n")
+                  summary.write(f"- {provider}: {count}\\n")
           PY
       - uses: actions/upload-artifact@v4
         with:
