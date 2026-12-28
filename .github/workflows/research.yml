@@ -1,0 +1,54 @@
+name: Research Review
+
+on:
+  workflow_dispatch:
+    inputs:
+      research_file:
+        description: Repository-relative research bundle JSON
+        required: true
+        default: tasks/examples/research_bundle.json
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cognitive-continuity-research-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate research bundle path
+        env:
+          RESEARCH_FILE: ${{ inputs.research_file }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          value = os.environ["RESEARCH_FILE"]
+          path = Path(value)
+          if path.is_absolute() or ".." in path.parts or path.suffix != ".json":
+              raise SystemExit("Unsafe research bundle path")
+          if not path.is_file() or not str(path).startswith("tasks/"):
+              raise SystemExit("Research bundle must be an existing JSON file inside tasks/")
+          PY
+      - name: Build evidence review
+        env:
+          RESEARCH_FILE: ${{ inputs.research_file }}
+        run: python -m agent.research --input "$RESEARCH_FILE" --out research/reports
+      - name: Upload research review
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-review
+          path: research/reports/
+          if-no-files-found: error
+          retention-days: 30
