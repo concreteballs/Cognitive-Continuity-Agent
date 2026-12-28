@@ -20,6 +20,16 @@
       "status": "completed",
       "task_sha256": "5f7c4e9255703e6e0d6ed46bcc2d84105a247c4419782177a0a9d248cc89388f",
       "updated_at": "2026-12-28T17:04:15Z"
+    },
+    "research-review-smoke-001": {
+      "attempts": 1,
+      "first_seen_at": "2026-12-28T17:06:18Z",
+      "idempotency_key": "research-review-smoke-001-v1",
+      "last_run_id": "run-85b8de2566424802",
+      "report_path": "reports/research-review-smoke-001-run-85b8de2566424802.json",
+      "status": "completed",
+      "task_sha256": "f59382ab10fb7ecaf3361b16310c6104882b713eb444f7327d8b7c6fa12bc5e1",
+      "updated_at": "2026-12-28T17:06:18Z"
     }
   }
 }
