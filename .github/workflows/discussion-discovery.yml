@@ -21,7 +21,7 @@ jobs:
         run: |
           python -m agent.discussion_discovery \
             --config config/discussion_discovery.json \
-            --output "$RUNNER_TEMP/discussions.jsonl"
+            --output "$RUNNER_TEMP/discussions.jsonl" > "$RUNNER_TEMP/discovery-summary.json"
       - name: Build readable report
         run: |
           python - "$RUNNER_TEMP/discussions.jsonl" "$RUNNER_TEMP/discussion-report.md" <<'PY'
@@ -52,5 +52,6 @@ jobs:
           path: |
             ${{ runner.temp }}/discussions.jsonl
             ${{ runner.temp }}/discussion-report.md
+            ${{ runner.temp }}/discovery-summary.json
           retention-days: 14
           if-no-files-found: error
