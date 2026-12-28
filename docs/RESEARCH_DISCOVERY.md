@@ -11,9 +11,13 @@ Initial providers:
 
 Each record stores the query, provider, result type, title, URL, short description/abstract, author/owner labels, publication/update date, provider documentation/terms link, and discovery timestamp. Results are appended as local JSONL and deduplicated within each run.
 
+## Automatic scheduled run
+
+The workflow `.github/workflows/research-discovery.yml` runs weekly (Monday 06:17 UTC) and can also be started manually from GitHub Actions. It uses the public query set in `config/research_discovery.json`, calls the three APIs sequentially, and uploads a metadata-only JSONL artifact named `research-discovery` with 14-day retention. The workflow needs no secrets, model API key, or payment card. Because this repository is public, assume the artifact metadata is visible to repository readers; it contains no private messages or credentials.
+
 ## Run locally
 
-Requires Python 3.11+ and no third-party packages. Keep both configuration and results outside this public repository.
+Requires Python 3.11+ and no third-party packages. The query configuration may be kept in the repository; choose an output path outside it.
 
 Example config:
 
@@ -35,7 +39,7 @@ Example config:
 Run:
 
 ```bash
-python -m agent.research_discovery --config /private/path/discovery.json
+python -m agent.research_discovery --config config/research_discovery.json
 ```
 
 Default output: `~/.local/share/cognitive-continuity-agent/discovered-resources.jsonl`.
