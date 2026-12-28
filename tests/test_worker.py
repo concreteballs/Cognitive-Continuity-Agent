@@ -1,6 +1,10 @@
+import json
+import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
+from agent.state import StateError, TaskLedger, ensure_project_memory
 from agent.worker import run_task
 
 
@@ -47,6 +51,48 @@ class WorkerTests(unittest.TestCase):
         report = run_task({"task_id": "../escape"})
         self.assertEqual(report["status"], "rejected")
         self.assertTrue(report["errors"])
+
+    def test_completed_task_is_not_executed_twice(self):
+        with tempfile.TemporaryDirectory() as temp:
+            first = run_task(task(), state_dir=temp)
+            second = run_task(task(), state_dir=temp)
+            self.assertEqual(first["status"], "completed")
+            self.assertEqual(second["status"], "duplicate_skipped")
+            self.assertEqual(second["duplicate_of_run_id"], first["run_id"])
+            ledger = TaskLedger(temp)
+            self.assertEqual(ledger.data["tasks"]["test-001"]["attempts"], 1)
+
+    def test_task_id_with_different_key_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            run_task(task(), state_dir=temp)
+            changed = task()
+            changed["idempotency_key"] = "test-001-v2"
+            report = run_task(changed, state_dir=temp)
+            self.assertEqual(report["status"], "rejected")
+            self.assertTrue(any("different idempotency_key" in error for error in report["errors"]))
+
+    def test_interrupted_processing_can_be_retried_and_counted(self):
+        with tempfile.TemporaryDirectory() as temp:
+            ledger = TaskLedger(temp)
+            ledger.begin("test-001", "test-001-v1", "digest", "run-interrupted")
+            report = run_task(task(), state_dir=temp)
+            self.assertEqual(report["status"], "completed")
+            updated = TaskLedger(temp)
+            self.assertEqual(updated.data["tasks"]["test-001"]["attempts"], 2)
+
+    def test_project_memory_skeleton_is_versioned(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = ensure_project_memory(temp)
+            data = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(data["schema_version"], 1)
+            self.assertEqual(data["facts"], [])
+            self.assertEqual(data["hypotheses"], [])
+
+    def test_corrupt_ledger_fails_closed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            Path(temp, "ledger.json").write_text("{broken", encoding="utf-8")
+            with self.assertRaises(StateError):
+                TaskLedger(temp)
 
 
 if __name__ == "__main__":
