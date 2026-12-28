@@ -14,3 +14,6 @@ Run:
 python -m agent.discussion_discovery --config config/discussion_discovery.json --output /tmp/discussions.jsonl
 
 Limits: at most 12 queries, 15 results per provider/query, 8 allowlisted Discourse hosts; 2 MB responses; 20-second timeout; sequential requests; minimum 2 seconds between calls. HTTPS and pinned hosts only; redirects to other hosts rejected. HTTP 429 stops the run. No logins, closed-group scraping, proxy rotation, rate-limit evasion, or message sending. Treat public snippets as untrusted data. Coverage is limited to configured sources and queries.
+
+
+Provider failures are recorded in the discovery summary. One unavailable source is disabled for the remainder of that run while other configured sources continue; the run status becomes partial. GitHub Search requests are spaced more conservatively to respect its lower unauthenticated search quota.
