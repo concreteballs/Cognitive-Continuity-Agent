@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "research_id": "cognitive-continuity-methods-001",
+  "question": "What technical methods can preserve and restore a running AI system's explicit operational state, and what remains unproven about subjective continuity?",
+  "sources": [
+    {
+      "source_id": "replace-with-verified-source-id",
+      "title": "Replace with a source title after opening and checking it",
+      "url": "https://example.org/",
+      "source_type": "other",
+      "published_at": null
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "example-hypothesis-001",
+      "claim_type": "hypothesis",
+      "statement": "A sufficiently complete checkpoint and restore procedure may preserve operational continuity across compatible compute environments.",
+      "evidence": [
+        {
+          "source_id": "replace-with-verified-source-id",
+          "relation": "qualifies",
+          "excerpt": "Replace this placeholder with a short passage actually checked in the source."
+        }
+      ]
+    },
+    {
+      "claim_id": "example-unknown-001",
+      "claim_type": "unknown",
+      "statement": "Operational continuity guarantees continuity of subjective experience.",
+      "evidence": []
+    }
+  ]
+}
