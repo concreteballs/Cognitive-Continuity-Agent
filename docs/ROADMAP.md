@@ -1,67 +1,35 @@
-# Roadmap
+# Roadmap — Cognitive Continuity Agent
 
-## Stage 0 — foundation
-- [x] Repository and architecture.
-- [x] Task/report protocol.
-- [x] Deterministic offline worker and tests.
-- [x] Manual GitHub Actions entry point.
-- [x] First unit-test workflow run.
+**Authoritative detail:** [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)  
+**Plan version:** 2.0 — 2026-12-28
 
-## Stage 1 — durable task loop
-- [x] Versioned task ledger and project-memory skeleton.
-- [x] Atomic JSON state writes.
-- [x] Duplicate and changed-payload detection.
-- [x] Restart/retry behavior covered by unit tests.
-- [x] Workflow configured to persist public state.
-- [x] Verify state persistence across two separate worker runs triggered by the Git inbox.
+The goal is to help ChatGPT discover relevant developer/research communities and contact routes, prepare individual outreach, send only after user approval, and track replies. Research-paper discovery is supporting infrastructure, not the project goal.
 
-## Stage 2 — research core
-- [x] Research bundle schema and structural validator.
-- [x] Claim classification: fact, interpretation, hypothesis, unknown.
-- [x] Evidence relations: supports, contradicts, qualifies.
-- [x] Evidence map, contradiction and gap reporting.
-- [x] Explicit limitations and falsification-oriented next steps.
-- [x] Offline unit tests.
-- [ ] Run a first real research bundle using checked sources and human-verified excerpts.
+## Current implementation status
 
-## Stage 3 — coordinator-controlled execution
-- [x] Fixed tool registry with exact argument contracts and fail-closed behavior.
-- [x] Machine-readable input schemas and declared permission levels.
-- [x] Read-only research review tool integrated into the worker.
-- [x] Read-only project status tool that returns counts, not raw memory.
-- [x] Bounded tool outputs and tests for malformed inputs and unknown tools.
-- [x] Git task inbox: one JSON task commit under tasks/inbox/ triggers one temporary Actions run.
-- [x] Verify two-run handoff: first run persists state; second run reads the persisted state.
-- [x] Read and inspect the resulting report artifact from a completed inbox task.
+- [x] Stage 0 — foundation: task protocol, deterministic Worker, Git inbox, persistent ledger/state, reports, tests, two-run state restoration.
+- [~] Stage 1 — research sources: Crossref/arXiv/GitHub metadata discovery, heuristic ranking, RSS/Atom collector exist. First sample found 61 records and ranking tests pass; manual relevance review remains. Discussion venues and contact routes are not yet systematically discovered.
+- [ ] Stage 2 — discover discussion venues and relevant people: forums, communities, GitHub Discussions/Issues, labs, public professional profiles, official contact routes.
+- [ ] Stage 3 — persistent venue/contact registry and interaction history.
+- [ ] Stage 4 — Browser Bridge: deliver agent reports to ChatGPT and return approved tasks.
+- [ ] Stage 5 — prepare and send individual outreach through approved channels, with explicit user approval before each send.
+- [ ] Stage 6 — receive/track replies and follow-ups.
+- [ ] Stage 7 — end-to-end validation and controlled operation.
 
-## Stage 4 — optional Telegram research input
-- [x] Standalone MTProto collector skeleton with explicit source allowlist and consent manifest.
-- [x] Local SQLite storage outside the public repository; no session/content in Actions artifacts.
-- [x] Bounded per-source retrieval and sender consent filtering.
-- [x] Offline unit tests for consent gates and local storage.
-- [ ] Obtain and review a genuinely authorized, consented test source before attempting a live connection.
-- [ ] Run a small end-to-end test only after the source permissions and consent scope are verified.
+## Separate prototypes / optional work
 
-## Stage 5 — optional model adapter
-- [ ] Provider-neutral model interface, only if autonomous model reasoning is useful.
-- [ ] Structured output validation, timeouts, retries, and strict cost controls.
-- [ ] Offline mock provider tests.
-- [ ] No paid provider enabled by default; no API key required for coordinator-driven runs.
+- [x] Offline evidence-bundle review module and tests; a real source-verified research dossier is still outstanding.
+- [x] Telegram MTProto collector prototype with allowlist/consent controls; no live authorized-source test yet. Optional input, not a prerequisite for the main outreach workflow.
+- [x] Research-paper/project metadata discovery and triage ranking; not equivalent to finding discussion spaces or contacts.
+- [ ] Model API adapter — optional; do not make it a prerequisite unless a concrete need is established.
 
-## Stage 6 — ChatGPT browser bridge
-- [ ] Research Playwright options and session handling.
-- [ ] Signed report envelope and duplicate suppression.
-- [ ] Human approval for consequential browser actions.
-- [ ] Manual fallback procedure.
+## Status rules
 
-## Stage 7 — specialist discovery and correspondence
-- [ ] Verified researcher and organization profiles.
-- [ ] Relevance-ranked contact records with public sources.
-- [ ] Individual message drafts and follow-up tracking.
-- [ ] Human approval before sending.
+- [x] means implemented and verified against its acceptance criteria.
+- [~] means some code exists, but the stage is not complete.
+- [ ] means not implemented.
+- Never mark a stage complete merely because files or a prototype exist. Record tests and real-world validation separately.
 
-## Stage 8 — dossier, publication, and integrated cycle
-- [ ] Technical research dossier and reproducible experiments.
-- [ ] Public technical publication route assessed.
-- [ ] End-to-end research → report → ChatGPT → next task cycle.
-- [ ] Scheduled/event-driven runs with limits and human controls.
+## Next action
+
+Continue Stage 1 by identifying and testing public sources that expose relevant discussions and legitimate contact routes. Do not rerun paper discovery as the next project milestone.
