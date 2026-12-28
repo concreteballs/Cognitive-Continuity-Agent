@@ -15,7 +15,7 @@ Current tools are read-only:
 - `research_review` — offline evidence review of a supplied bundle; it does not fetch URLs or verify quotations;
 - `project_status` — returns counts and schema versions, not raw project memory.
 
-No shell, browser, arbitrary code execution, external messaging, or model-generated tool implementation is enabled.
+No shell, browser, arbitrary code execution, external messaging, or model-generated tool implementation is enabled. An optional standalone Telegram collector is documented separately; it is not part of the Actions worker and requires explicit source-level access and consent checks.
 
 ## Layout
 
@@ -51,6 +51,10 @@ Research bundle review (offline; source URLs are not fetched):
     python -m agent.research --input tasks/examples/research_bundle.json --out research/reports
 
 The example research bundle contains placeholders, not verified evidence; replace them only after checking real sources.
+
+## Telegram research adapter
+
+An optional local-only MTProto collector is available in `agent/telegram_collector.py`. It is not enabled in GitHub Actions and is not registered as a worker tool. It accepts only explicitly named sources, requires an operator consent manifest, filters stored messages to listed consenting senders, and writes to a local SQLite database outside the repository. It has no global search, arbitrary group discovery, proxy rotation, rate-limit bypass, or cloud upload. See `docs/TELEGRAM_RESEARCH.md` for setup and the important Telegram terms/consent limitations. The manifest is an operational gate, not proof of legal consent. Never commit Telegram session files, consent records, databases, or message content.
 
 ## Model API
 
