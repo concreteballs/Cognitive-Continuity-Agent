@@ -63,9 +63,9 @@ jobs:
         with:
           name: public-discussion-results
           path: |
-            \${{ runner.temp }}/discussions.jsonl
-            \${{ runner.temp }}/discussion-report.md
-            \${{ runner.temp }}/participant-triage.json
-            \${{ runner.temp }}/discovery-summary.json
+            ${{ runner.temp }}/discussions.jsonl
+            ${{ runner.temp }}/discussion-report.md
+            ${{ runner.temp }}/participant-triage.json
+            ${{ runner.temp }}/discovery-summary.json
           retention-days: 14
           if-no-files-found: error
