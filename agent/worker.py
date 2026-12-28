@@ -14,7 +14,7 @@ from typing import Any
 from agent.state import StateError, TaskLedger, atomic_write_json, ensure_project_memory
 from agent.tools import execute_tool
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 PROTOCOL_VERSION = "1"
 TASK_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 
