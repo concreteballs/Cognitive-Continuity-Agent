@@ -33,7 +33,7 @@ No shell, browser, arbitrary code execution, external messaging, or model-genera
 - .github/workflows/tests.yml — automated tests
 - .github/workflows/research.yml — standalone evidence review
 - .github/workflows/research-discovery.yml — weekly public research discovery and candidate ranking
-- .github/workflows/discussion-discovery.yml — weekly public discussion discovery and report
+- .github/workflows/discussion-discovery.yml — weekly public discussion discovery, connector-first participant triage, and report
 
 ## Submit a task
 
@@ -78,4 +78,4 @@ Continuity of documented state is an engineering objective. Continuity of subjec
 
 ## Public discussion discovery
 
-`agent/discussion_discovery.py` searches public GitHub Discussions, AI Stack Exchange, Hacker News, and explicitly configured Discourse forums. It outputs discussion links, venue names, snippets, public author labels, activity dates, reply counts, and tags. Run it through the separate workflow: [Public Discussion Discovery](https://github.com/concreteballs/Cognitive-Continuity-Agent/actions/workflows/discussion-discovery.yml). The workflow uploads a JSONL dataset and a readable Markdown report for 14 days. The module uses public APIs only; it does not log in, scrape closed groups, or send messages. See [docs/DISCUSSION_DISCOVERY.md](docs/DISCUSSION_DISCOVERY.md). Live results still require manual validation.
+`agent/discussion_discovery.py` searches public GitHub Discussions, AI Stack Exchange, Hacker News, and explicitly configured Discourse forums. It outputs discussion links, venue names, snippets, public author labels, activity dates, reply counts, and tags. Run it through the separate workflow: [Public Discussion Discovery](https://github.com/concreteballs/Cognitive-Continuity-Agent/actions/workflows/discussion-discovery.yml). The workflow uploads a JSONL dataset and a readable Markdown report for 14 days. The module uses public APIs only; it does not log in, scrape closed groups, or send messages. See [docs/DISCUSSION_DISCOVERY.md](docs/DISCUSSION_DISCOVERY.md) and [docs/PARTICIPANT_TRIAGE.md](docs/PARTICIPANT_TRIAGE.md). Live results and heuristic ranking still require manual validation.
