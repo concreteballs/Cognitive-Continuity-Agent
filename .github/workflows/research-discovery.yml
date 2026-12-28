@@ -4,14 +4,11 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "17 6 * * 1"
-
 permissions:
   contents: read
-
 concurrency:
   group: research-discovery
   cancel-in-progress: false
-
 jobs:
   discover:
     runs-on: ubuntu-latest
@@ -26,23 +23,37 @@ jobs:
           python -m agent.research_discovery \
             --config config/research_discovery.json \
             --output "$RUNNER_TEMP/discovered-resources.jsonl"
+      - name: Rank candidates for human triage
+        run: |
+          python -m agent.research_scoring \
+            --input "$RUNNER_TEMP/discovered-resources.jsonl" \
+            --output "$RUNNER_TEMP/ranked-resources.json"
       - name: Summarize discovery
         run: |
-          python - "$RUNNER_TEMP/discovered-resources.jsonl" <<'PY'
+          python - "$RUNNER_TEMP/discovered-resources.jsonl" "$RUNNER_TEMP/ranked-resources.json" <<'PY'
           import json, sys
           from collections import Counter
           rows = [json.loads(line) for line in open(sys.argv[1], encoding="utf-8") if line.strip()]
+          ranked = json.load(open(sys.argv[2], encoding="utf-8"))
           counts = Counter(row["provider"] for row in rows)
           with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
               summary.write("# Research resource discovery\n\n")
               summary.write(f"- Unique records: **{len(rows)}**\n")
+              summary.write(f"- Ranked candidates: **{ranked['record_count']}**\n")
               for provider, count in sorted(counts.items()):
                   summary.write(f"- {provider}: {count}\n")
-              summary.write("\nFull metadata is attached as the `research-discovery` artifact.\n")
+              summary.write("\nRanking is a triage heuristic, not a credibility or truth rating.\n")
+              summary.write("Metadata and ranked candidates are attached as separate artifacts.\n")
           PY
       - uses: actions/upload-artifact@v4
         with:
           name: research-discovery
           path: ${{ runner.temp }}/discovered-resources.jsonl
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-ranked-candidates
+          path: ${{ runner.temp }}/ranked-resources.json
           retention-days: 14
           if-no-files-found: error
