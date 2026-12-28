@@ -15,7 +15,7 @@ Current tools are read-only:
 - `research_review` — offline evidence review of a supplied bundle; it does not fetch URLs or verify quotations;
 - `project_status` — returns counts and schema versions, not raw project memory.
 
-No shell, browser, arbitrary code execution, external messaging, or model-generated tool implementation is enabled. An optional standalone Telegram collector is documented separately; it is not part of the Actions worker and requires explicit source-level access and consent checks.
+No shell, browser, arbitrary code execution, external messaging, or model-generated tool implementation is enabled.
 
 ## Layout
 
@@ -24,7 +24,7 @@ No shell, browser, arbitrary code execution, external messaging, or model-genera
 - docs/PROTOCOL.md — task, report, tool, and state contracts
 - docs/SECURITY.md — threat model and safeguards
 - docs/ROADMAP.md — implementation stages
-- agent/ — worker, state store, and fixed tool registry
+- agent/ — worker, state store, fixed tool registry, discovery, and ranking modules
 - state/ — public, versioned project memory and task ledger
 - tasks/inbox/ — committed JSON tasks that trigger one worker run
 - tasks/examples/ — manual examples
@@ -32,7 +32,7 @@ No shell, browser, arbitrary code execution, external messaging, or model-genera
 - .github/workflows/agent.yml — Git inbox trigger and manual Actions run
 - .github/workflows/tests.yml — automated tests
 - .github/workflows/research.yml — standalone evidence review
-- .github/workflows/research-discovery.yml — weekly public research resource discovery
+- .github/workflows/research-discovery.yml — weekly public research discovery and candidate ranking
 
 ## Submit a task
 
@@ -53,9 +53,15 @@ Research bundle review (offline; source URLs are not fetched):
 
 The example research bundle contains placeholders, not verified evidence; replace them only after checking real sources.
 
+## Research resource discovery
+
+`agent/research_discovery.py` discovers metadata through Crossref, arXiv, and GitHub official APIs. `agent/research_scoring.py` ranks those candidates by transparent topical-match, recency, and cross-provider-title heuristics. Neither module uses an LLM or fetches result pages. Ranking is only for human triage, not a credibility or truth rating. The scheduled workflow runs weekly and on manual dispatch, then uploads metadata and ranked-candidate artifacts for 14 days. See `docs/RESEARCH_DISCOVERY.md` and `docs/RESEARCH_SCORING.md`.
+
+For known RSS/Atom feeds, the separate `agent/research_sources.py` collector reads metadata; it does not discover new feeds automatically. These research modules are not part of the deterministic Actions worker.
+
 ## Telegram research adapter
 
-`agent/telegram_collector.py` is a separate, consent-gated adapter only for narrowly authorized Telegram research. It is not a general group scraper and will not be expanded to bypass participant-consent requirements. See `docs/TELEGRAM_RESEARCH.md`. For automatic discovery of public research papers and code repositories, use `agent/research_discovery.py`; see `docs/RESEARCH_DISCOVERY.md`. It queries Crossref, arXiv, and GitHub's official APIs and stores metadata locally. For collecting entries from known RSS/Atom feeds, use `agent/research_sources.py`; see `docs/OPEN_RESEARCH_SOURCES.md`. The discovery workflow runs weekly and on manual dispatch, then uploads a metadata-only artifact for 14 days. See `docs/RESEARCH_DISCOVERY.md`. Neither module is part of the deterministic Actions worker.
+`agent/telegram_collector.py` is a separate, consent-gated adapter only for narrowly authorized Telegram research. It is not a general group scraper and will not be expanded to bypass participant-consent requirements. See `docs/TELEGRAM_RESEARCH.md`.
 
 ## Model API
 
@@ -68,6 +74,3 @@ The repository is public. Anything committed under state/, tasks/, or elsewhere 
 ## Principle
 
 Continuity of documented state is an engineering objective. Continuity of subjective experience remains an open scientific and philosophical question.
-
-
-The first public-feed collector implementation is committed; its test workflow is being verified. It currently reads configured RSS/Atom feeds and does not discover new feeds automatically.
