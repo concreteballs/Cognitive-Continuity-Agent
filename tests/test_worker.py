@@ -43,6 +43,16 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(report["results"][0]["output"], "hello")
         self.assertEqual(len(report["task_sha256"]), 64)
 
+    def test_registered_read_only_tool_runs_through_worker(self):
+        with tempfile.TemporaryDirectory() as temp:
+            item = task()
+            item["actions"] = [{"name": "project_status", "args": {}}]
+            report = run_persisted(item, temp)
+            self.assertEqual(report["status"], "completed")
+            result = report["results"][0]
+            self.assertEqual(result["permission"], "read_only")
+            self.assertEqual(result["output"]["task_counts"]["processing"], 1)
+
     def test_unknown_action_fails_closed(self):
         item = task()
         item["actions"] = [{"name": "run_shell", "args": {"command": "whoami"}}]
