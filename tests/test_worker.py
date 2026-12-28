@@ -4,8 +4,9 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from agent.state import StateError, TaskLedger, ensure_project_memory
-from agent.worker import run_task
+from agent.state import StateError, TaskLedger, atomic_write_json, ensure_project_memory
+from agent.worker import finalize_report, run_task, canonical_json
+import hashlib
 
 
 def ts(seconds):
@@ -24,6 +25,15 @@ def task():
         "actions": [{"name": "echo", "args": {"text": "hello"}}],
         "limits": {"max_actions": 3, "max_output_chars": 100},
     }
+
+
+def run_persisted(item, state_dir):
+    report = run_task(item, state_dir=state_dir)
+    if report["status"] not in {"rejected", "duplicate_skipped"}:
+        report_path = Path(state_dir) / "reports" / f'{report["task_id"]}-{report["run_id"]}.json'
+        atomic_write_json(report_path, report)
+        finalize_report(report, state_dir, report_path)
+    return report
 
 
 class WorkerTests(unittest.TestCase):
@@ -55,8 +65,8 @@ class WorkerTests(unittest.TestCase):
     def test_completed_task_is_not_executed_twice(self):
         with tempfile.TemporaryDirectory() as temp:
             item = task()
-            first = run_task(item, state_dir=temp)
-            second = run_task(item, state_dir=temp)
+            first = run_persisted(item, temp)
+            second = run_persisted(item, temp)
             self.assertEqual(first["status"], "completed")
             self.assertEqual(second["status"], "duplicate_skipped")
             self.assertEqual(second["duplicate_of_run_id"], first["run_id"])
@@ -66,32 +76,30 @@ class WorkerTests(unittest.TestCase):
     def test_task_id_with_different_key_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             item = task()
-            run_task(item, state_dir=temp)
+            run_persisted(item, temp)
             changed = dict(item)
             changed["idempotency_key"] = "test-001-v2"
-            report = run_task(changed, state_dir=temp)
+            report = run_persisted(changed, temp)
             self.assertEqual(report["status"], "rejected")
-            self.assertTrue(any("different idempotency_key" in error for error in report["errors"]))
+            self.assertTrue(any("different payload or idempotency_key" in error for error in report["errors"]))
 
     def test_same_key_with_changed_payload_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             item = task()
-            run_task(item, state_dir=temp)
+            run_persisted(item, temp)
             changed = dict(item)
             changed["objective"] = "A changed task payload."
-            report = run_task(changed, state_dir=temp)
+            report = run_persisted(changed, temp)
             self.assertEqual(report["status"], "rejected")
-            self.assertTrue(any("different idempotency_key" in error for error in report["errors"]))
+            self.assertTrue(any("different payload or idempotency_key" in error for error in report["errors"]))
 
     def test_interrupted_processing_can_be_retried_and_counted(self):
         with tempfile.TemporaryDirectory() as temp:
             item = task()
             ledger = TaskLedger(temp)
-            import hashlib
-            from agent.worker import canonical_json
             digest = hashlib.sha256(canonical_json(item)).hexdigest()
             ledger.begin("test-001", "test-001-v1", digest, "run-interrupted")
-            report = run_task(item, state_dir=temp)
+            report = run_persisted(item, temp)
             self.assertEqual(report["status"], "completed")
             updated = TaskLedger(temp)
             self.assertEqual(updated.data["tasks"]["test-001"]["attempts"], 2)
