@@ -91,7 +91,7 @@ def run_task(task: Any, state_dir: str | Path | None = None) -> dict[str, Any]:
         try:
             ensure_project_memory(state_dir)
             ledger = TaskLedger(state_dir)
-            disposition, previous = ledger.inspect(task_id, idem)
+            disposition, previous = ledger.inspect(task_id, idem, task_sha)
             if disposition == "conflict":
                 errors.append("task_id already exists with a different idempotency_key; use a new task_id for a new revision.")
             elif disposition == "completed":
