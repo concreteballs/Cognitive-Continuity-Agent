@@ -1,6 +1,10 @@
 name: Cognitive Continuity Agent
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "tasks/inbox/*.json"
   workflow_dispatch:
     inputs:
       task_file:
@@ -27,23 +31,46 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Validate task path
+      - name: Select task from manual input or committed inbox file
         env:
-          TASK_FILE: ${{ inputs.task_file }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TASK_FILE: ${{ inputs.task_file }}
         run: |
           python - <<'PY'
+          import json
           import os
           from pathlib import Path
-          value = os.environ["TASK_FILE"]
+
+          event_name = os.environ["EVENT_NAME"]
+          if event_name == "workflow_dispatch":
+              value = os.environ["INPUT_TASK_FILE"]
+          elif event_name == "push":
+              event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+              head = event.get("head_commit") or {}
+              changed = head.get("added", []) + head.get("modified", [])
+              candidates = [
+                  item for item in changed
+                  if item.startswith("tasks/inbox/") and item.endswith(".json")
+              ]
+              if len(candidates) != 1:
+                  raise SystemExit("A queue push must contain exactly one JSON task file.")
+              value = candidates[0]
+          else:
+              raise SystemExit("Unsupported workflow event.")
+
           path = Path(value)
           if path.is_absolute() or ".." in path.parts or path.suffix != ".json":
               raise SystemExit("Unsafe task path")
           if not path.is_file() or not str(path).startswith("tasks/"):
               raise SystemExit("Task must be an existing JSON file inside tasks/")
+          if event_name == "push" and not str(path).startswith("tasks/inbox/"):
+              raise SystemExit("Push-triggered tasks must be inside tasks/inbox/")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as handle:
+              handle.write(f"TASK_FILE={value}\n")
           PY
-      - name: Run offline worker with persistent state
+      - name: Run worker with persistent state
         env:
-          TASK_FILE: ${{ inputs.task_file }}
+          TASK_FILE: ${{ env.TASK_FILE }}
         run: python -m agent.worker --task "$TASK_FILE" --out reports --state-dir state
       - name: Persist public project state
         if: always()
