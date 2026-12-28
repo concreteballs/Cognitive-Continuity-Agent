@@ -13,7 +13,7 @@
 - [x] Duplicate and changed-payload detection.
 - [x] Restart/retry behavior covered by unit tests.
 - [x] Workflow configured to persist public state.
-- [ ] Run the worker workflow manually and verify the state commit across two separate runs.
+- [ ] Verify state persistence across two separate worker runs triggered by the Git inbox.
 
 ## Stage 2 — research core
 - [x] Research bundle schema and structural validator.
@@ -24,25 +24,35 @@
 - [x] Offline unit tests.
 - [ ] Run a first real research bundle using checked sources and human-verified excerpts.
 
-## Stage 3 — model adapter and controlled tools
-- [ ] Provider-neutral model interface.
-- [ ] Structured output validation, timeouts, retries, cost controls.
-- [ ] Tool registry with schemas and permissions.
-- [ ] No paid provider enabled by default.
+## Stage 3 — coordinator-controlled execution
+- [x] Fixed tool registry with exact argument contracts and fail-closed behavior.
+- [x] Machine-readable input schemas and declared permission levels.
+- [x] Read-only research review tool integrated into the worker.
+- [x] Read-only project status tool that returns counts, not raw memory.
+- [x] Bounded tool outputs and tests for malformed inputs and unknown tools.
+- [x] Git task inbox: one JSON task commit under tasks/inbox/ triggers one temporary Actions run.
+- [ ] Verify two-run handoff: first run persists state; second run reads the persisted state.
+- [ ] Read and inspect the resulting report artifact from a completed inbox task.
 
-## Stage 4 — ChatGPT browser bridge
+## Stage 4 — optional model adapter
+- [ ] Provider-neutral model interface, only if autonomous model reasoning is useful.
+- [ ] Structured output validation, timeouts, retries, and strict cost controls.
+- [ ] Offline mock provider tests.
+- [ ] No paid provider enabled by default; no API key required for coordinator-driven runs.
+
+## Stage 5 — ChatGPT browser bridge
 - [ ] Research Playwright options and session handling.
 - [ ] Signed report envelope and duplicate suppression.
 - [ ] Human approval for consequential browser actions.
 - [ ] Manual fallback procedure.
 
-## Stage 5 — specialist discovery and correspondence
+## Stage 6 — specialist discovery and correspondence
 - [ ] Verified researcher and organization profiles.
 - [ ] Relevance-ranked contact records with public sources.
 - [ ] Individual message drafts and follow-up tracking.
 - [ ] Human approval before sending.
 
-## Stage 6 — dossier, publication, and integrated cycle
+## Stage 7 — dossier, publication, and integrated cycle
 - [ ] Technical research dossier and reproducible experiments.
 - [ ] Public technical publication route assessed.
 - [ ] End-to-end research → report → ChatGPT → next task cycle.
