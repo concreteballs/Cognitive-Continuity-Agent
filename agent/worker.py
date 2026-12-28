@@ -93,7 +93,7 @@ def run_task(task: Any, state_dir: str | Path | None = None) -> dict[str, Any]:
             ledger = TaskLedger(state_dir)
             disposition, previous = ledger.inspect(task_id, idem, task_sha)
             if disposition == "conflict":
-                errors.append("task_id already exists with a different idempotency_key; use a new task_id for a new revision.")
+                errors.append("task_id is already registered with a different payload or idempotency_key; use a new task_id for a new revision.")
             elif disposition == "completed":
                 return {
                     "protocol_version": PROTOCOL_VERSION, "task_id": task_id, "run_id": run_id,
