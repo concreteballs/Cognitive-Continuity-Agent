@@ -152,7 +152,8 @@ async def collect_sources(client: Any, manifest: dict[str, Any], database: str |
 
 
 def load_manifest(path: str | Path) -> dict[str, Any]:
-    data = json.loads(Path(path).expanduser().read_text(encoding="utf-8"))
+    manifest_path = ensure_private_path(path)
+    data = json.loads(manifest_path.read_text(encoding="utf-8"))
     validate_manifest(data)
     return data
 
