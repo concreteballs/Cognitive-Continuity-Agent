@@ -67,3 +67,6 @@ The repository is public. Anything committed under state/, tasks/, or elsewhere 
 ## Principle
 
 Continuity of documented state is an engineering objective. Continuity of subjective experience remains an open scientific and philosophical question.
+
+
+The first public-feed collector implementation is committed; its test workflow is being verified. It currently reads configured RSS/Atom feeds and does not discover new feeds automatically.
