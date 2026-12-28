@@ -11,3 +11,8 @@ agent_settings.json
 agent_backups/
 playwright/.auth/
 **/storage-state*.json
+# Telegram account session, consent manifest, and collected message database
+.telegram/
+telegram-session*
+telegram-research*.sqlite3*
+telegram-consent*.json
