@@ -17,7 +17,8 @@ def bundle():
         "claims": [
             {"claim_id": "c1", "claim_type": "hypothesis", "statement": "A test claim.", "evidence": [
                 {"source_id": "s1", "relation": "supports", "excerpt": "Example excerpt."}
-            ]}
+            ]},
+            {"claim_id": "c2", "claim_type": "unknown", "statement": "A claim with no evidence.", "evidence": []}
         ]
     }
 
