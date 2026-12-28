@@ -50,7 +50,7 @@ jobs:
         with:
           name: public-discussion-results
           path: |
-            \${{ runner.temp }}/discussions.jsonl
-            \${{ runner.temp }}/discussion-report.md
+            ${{ runner.temp }}/discussions.jsonl
+            ${{ runner.temp }}/discussion-report.md
           retention-days: 14
           if-no-files-found: error
