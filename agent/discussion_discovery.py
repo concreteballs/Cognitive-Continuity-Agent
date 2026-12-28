@@ -139,14 +139,24 @@ def discover(config, output, request_interval=INTERVAL):
     if target == root or root in target.parents:
         raise DiscoveryError("Output must be outside the repository.")
     target.parent.mkdir(parents=True, exist_ok=True)
-    found, counts, calls = {}, {p: 0 for p in cfg["providers"]}, 0
+    found, counts, calls, errors, disabled = {}, {p: 0 for p in cfg["providers"]}, 0, [], set()
     for query in cfg["queries"]:
         for provider in cfg["providers"]:
             sites = cfg["discourse_sites"] if provider == "discourse" else [None]
             for host in sites:
+                source_key = f"{provider}:{host}" if host else provider
+                if source_key in disabled:
+                    continue
                 if calls:
-                    time.sleep(max(INTERVAL, request_interval))
-                rows = discourse(query, cfg["per_query"], host) if provider == "discourse" else PROVIDERS[provider](query, cfg["per_query"])
+                    # GitHub Search API has a lower unauthenticated search quota.
+                    delay = max(6.5, request_interval) if provider == "github_discussions" else max(INTERVAL, request_interval)
+                    time.sleep(delay)
+                try:
+                    rows = discourse(query, cfg["per_query"], host) if provider == "discourse" else PROVIDERS[provider](query, cfg["per_query"])
+                except DiscoveryError as exc:
+                    errors.append({"source": source_key, "query": query, "error": str(exc)})
+                    disabled.add(source_key)
+                    continue
                 calls += 1
                 counts[provider] += len(rows)
                 for row in rows:
@@ -154,7 +164,10 @@ def discover(config, output, request_interval=INTERVAL):
     with target.open("w", encoding="utf-8") as f:
         for row in found.values():
             f.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
-    return {"status":"completed","unique_records":len(found),"api_requests":calls,"provider_result_counts":counts,"queries":cfg["queries"],"discourse_sites":cfg["discourse_sites"],"output":str(target)}
+    status = "completed" if not errors else ("partial" if found else "failed")
+    return {"status":status,"unique_records":len(found),"api_requests":calls,
+            "provider_result_counts":counts,"provider_errors":errors,
+            "queries":cfg["queries"],"discourse_sites":cfg["discourse_sites"],"output":str(target)}
 
 def main():
     parser = argparse.ArgumentParser(description="Discover public discussion venues and threads.")
