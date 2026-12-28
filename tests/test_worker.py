@@ -54,8 +54,9 @@ class WorkerTests(unittest.TestCase):
 
     def test_completed_task_is_not_executed_twice(self):
         with tempfile.TemporaryDirectory() as temp:
-            first = run_task(task(), state_dir=temp)
-            second = run_task(task(), state_dir=temp)
+            item = task()
+            first = run_task(item, state_dir=temp)
+            second = run_task(item, state_dir=temp)
             self.assertEqual(first["status"], "completed")
             self.assertEqual(second["status"], "duplicate_skipped")
             self.assertEqual(second["duplicate_of_run_id"], first["run_id"])
@@ -64,18 +65,33 @@ class WorkerTests(unittest.TestCase):
 
     def test_task_id_with_different_key_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
-            run_task(task(), state_dir=temp)
-            changed = task()
+            item = task()
+            run_task(item, state_dir=temp)
+            changed = dict(item)
             changed["idempotency_key"] = "test-001-v2"
+            report = run_task(changed, state_dir=temp)
+            self.assertEqual(report["status"], "rejected")
+            self.assertTrue(any("different idempotency_key" in error for error in report["errors"]))
+
+    def test_same_key_with_changed_payload_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            item = task()
+            run_task(item, state_dir=temp)
+            changed = dict(item)
+            changed["objective"] = "A changed task payload."
             report = run_task(changed, state_dir=temp)
             self.assertEqual(report["status"], "rejected")
             self.assertTrue(any("different idempotency_key" in error for error in report["errors"]))
 
     def test_interrupted_processing_can_be_retried_and_counted(self):
         with tempfile.TemporaryDirectory() as temp:
+            item = task()
             ledger = TaskLedger(temp)
-            ledger.begin("test-001", "test-001-v1", "digest", "run-interrupted")
-            report = run_task(task(), state_dir=temp)
+            import hashlib
+            from agent.worker import canonical_json
+            digest = hashlib.sha256(canonical_json(item)).hexdigest()
+            ledger.begin("test-001", "test-001-v1", digest, "run-interrupted")
+            report = run_task(item, state_dir=temp)
             self.assertEqual(report["status"], "completed")
             updated = TaskLedger(temp)
             self.assertEqual(updated.data["tasks"]["test-001"]["attempts"], 2)
