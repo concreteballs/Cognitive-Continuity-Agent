@@ -1,4 +1,4 @@
-"""Small offline one-shot task worker. No model API and no arbitrary code execution."""
+"""Small offline task worker with restart-safe task deduplication."""
 from __future__ import annotations
 
 import argparse
@@ -11,7 +11,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-VERSION = "0.1.0"
+from agent.state import StateError, TaskLedger, ensure_project_memory
+
+VERSION = "0.2.0"
 PROTOCOL_VERSION = "1"
 TASK_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 
@@ -72,14 +74,40 @@ def execute_action(action: Any, max_output_chars: int) -> dict[str, Any]:
     return {"action": "echo", "status": "ok", "output": args["text"][:max_output_chars]}
 
 
-def run_task(task: Any) -> dict[str, Any]:
+def run_task(task: Any, state_dir: str | Path | None = None) -> dict[str, Any]:
     started = utc_now()
     task_bytes = canonical_json(task)
     errors = validate_task(task)
     task_id = task.get("task_id", "invalid") if isinstance(task, dict) else "invalid"
     idem = task.get("idempotency_key", "invalid") if isinstance(task, dict) else "invalid"
+    run_id = "run-" + uuid.uuid4().hex[:16]
     results: list[dict[str, Any]] = []
     status = "rejected"
+    ledger: TaskLedger | None = None
+    report_path = None
+    task_sha = hashlib.sha256(task_bytes).hexdigest()
+
+    if not errors and state_dir is not None:
+        try:
+            ensure_project_memory(state_dir)
+            ledger = TaskLedger(state_dir)
+            disposition, previous = ledger.inspect(task_id, idem)
+            if disposition == "conflict":
+                errors.append("task_id already exists with a different idempotency_key; use a new task_id for a new revision.")
+            elif disposition == "completed":
+                return {
+                    "protocol_version": PROTOCOL_VERSION, "task_id": task_id, "run_id": run_id,
+                    "idempotency_key": idem, "status": "duplicate_skipped",
+                    "started_at": started, "finished_at": utc_now(), "worker_version": VERSION,
+                    "task_sha256": task_sha, "results": [], "errors": [],
+                    "duplicate_of_run_id": previous.get("last_run_id"),
+                    "previous_report_path": previous.get("report_path"),
+                }
+            else:
+                ledger.begin(task_id, idem, task_sha, run_id)
+        except StateError as exc:
+            errors.append(str(exc))
+            ledger = None
 
     if not errors:
         try:
@@ -102,32 +130,38 @@ def run_task(task: Any) -> dict[str, Any]:
             errors.append(f"Invalid task timestamp or value: {exc}")
             status = "rejected"
 
-    return {
+    safe_id = task_id if isinstance(task_id, str) and TASK_ID_RE.fullmatch(task_id) else "invalid-task"
+    report_path = f"reports/{safe_id}-{run_id}.json"
+    report = {
         "protocol_version": PROTOCOL_VERSION,
         "task_id": str(task_id),
-        "run_id": "run-" + uuid.uuid4().hex[:16],
+        "run_id": run_id,
         "idempotency_key": str(idem),
         "status": status,
         "started_at": started,
         "finished_at": utc_now(),
         "worker_version": VERSION,
-        "task_sha256": hashlib.sha256(task_bytes).hexdigest(),
+        "task_sha256": task_sha,
         "results": results,
         "errors": errors,
     }
+    if ledger is not None and status != "rejected":
+        ledger.finish(str(task_id), status, report_path, run_id)
+    return report
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run one validated agent task.")
     parser.add_argument("--task", required=True, help="Path to task JSON.")
     parser.add_argument("--out", default="reports", help="Report output directory.")
+    parser.add_argument("--state-dir", default="state", help="Persistent state directory.")
     args = parser.parse_args(argv)
     try:
         task = json.loads(Path(args.task).read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        print(f"Cannot read task: {exc}", file=sys.stderr)
+        report = run_task(task, state_dir=args.state_dir)
+    except (OSError, json.JSONDecodeError, StateError) as exc:
+        print(f"Cannot run task: {exc}", file=sys.stderr)
         return 2
-    report = run_task(task)
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     task_id = str(report["task_id"])
@@ -135,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
     path = out_dir / f"{safe_id}-{report['run_id']}.json"
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 0 if report["status"] == "completed" else 1
+    return 0 if report["status"] in {"completed", "duplicate_skipped"} else 1
 
 
 if __name__ == "__main__":
