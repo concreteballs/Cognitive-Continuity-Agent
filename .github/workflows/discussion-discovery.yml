@@ -1,0 +1,56 @@
+name: Public Discussion Discovery
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "47 6 * * 1"
+permissions:
+  contents: read
+concurrency:
+  group: public-discussion-discovery
+  cancel-in-progress: false
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Discover public discussions
+        run: |
+          python -m agent.discussion_discovery \
+            --config config/discussion_discovery.json \
+            --output "$RUNNER_TEMP/discussions.jsonl"
+      - name: Build readable report
+        run: |
+          python - "$RUNNER_TEMP/discussions.jsonl" "$RUNNER_TEMP/discussion-report.md" <<'PY'
+          import json, sys
+          from collections import Counter
+          rows = [json.loads(line) for line in open(sys.argv[1], encoding="utf-8") if line.strip()]
+          counts = Counter(row["provider"] for row in rows)
+          with open(sys.argv[2], "w", encoding="utf-8") as out:
+              out.write("# Public discussion discovery\n\n")
+              out.write(f"Found **{len(rows)} unique records**. This is a lead list, not an endorsement score.\n\n")
+              for provider, count in sorted(counts.items()):
+                  out.write(f"- {provider}: {count}\n")
+              out.write("\n## Results\n\n")
+              for row in rows:
+                  out.write(f"### [{row['title'] or '(untitled)'}]({row['url']})\n\n")
+                  out.write(f"- Venue: {row['venue']}\n- Source: {row['provider']}\n- Query: {row['query']}\n")
+                  out.write(f"- Last activity: {row['last_activity']}\n- Replies: {row['reply_count']}\n\n")
+                  if row["description"]:
+                      out.write(row["description"][:600] + "\n\n")
+          with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write(f"## Public discussion discovery\n\n- Unique records: **{len(rows)}**\n")
+              for provider, count in sorted(counts.items()):
+                  summary.write(f"- {provider}: {count}\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-discussion-results
+          path: |
+            \${{ runner.temp }}/discussions.jsonl
+            \${{ runner.temp }}/discussion-report.md
+          retention-days: 14
+          if-no-files-found: error
