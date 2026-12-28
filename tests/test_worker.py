@@ -47,6 +47,7 @@ class WorkerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             item = task()
             item["actions"] = [{"name": "project_status", "args": {}}]
+            item["limits"]["max_output_chars"] = 2000
             report = run_persisted(item, temp)
             self.assertEqual(report["status"], "completed")
             result = report["results"][0]
