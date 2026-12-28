@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from agent.state import StateError, TaskLedger, atomic_write_json, ensure_project_memory
+from agent.tools import execute_tool
 
 VERSION = "0.2.0"
 PROTOCOL_VERSION = "1"
@@ -63,15 +64,9 @@ def validate_task(task: Any) -> list[str]:
     return errors
 
 
-def execute_action(action: Any, max_output_chars: int) -> dict[str, Any]:
-    if not isinstance(action, dict) or set(action) != {"name", "args"}:
-        return {"action": "unknown", "status": "rejected", "error": "Action must contain exactly name and args."}
-    name, args = action["name"], action["args"]
-    if name != "echo":
-        return {"action": str(name)[:80], "status": "rejected", "error": "Action is not allowlisted."}
-    if not isinstance(args, dict) or set(args) != {"text"} or not isinstance(args["text"], str):
-        return {"action": "echo", "status": "rejected", "error": "echo requires exactly one string argument: text."}
-    return {"action": "echo", "status": "ok", "output": args["text"][:max_output_chars]}
+def execute_action(action: Any, max_output_chars: int, state_dir: str | Path | None = None) -> dict[str, Any]:
+    """Compatibility wrapper around the fixed-schema tool registry."""
+    return execute_tool(action, max_output_chars, state_dir=state_dir)
 
 
 def run_task(task: Any, state_dir: str | Path | None = None) -> dict[str, Any]:
@@ -122,7 +117,7 @@ def run_task(task: Any, state_dir: str | Path | None = None) -> dict[str, Any]:
             else:
                 status = "completed"
                 for action in task["actions"]:
-                    result = execute_action(action, task["limits"]["max_output_chars"])
+                    result = execute_action(action, task["limits"]["max_output_chars"], state_dir=state_dir)
                     results.append(result)
                     if result["status"] != "ok":
                         status = "failed"
