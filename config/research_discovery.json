@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "queries": [
+    "\"cognitive continuity\" artificial intelligence",
+    "\"persistent memory\" LLM agents",
+    "\"agent memory\" architecture",
+    "\"model state\" migration checkpointing",
+    "\"AI consciousness\" empirical measurement"
+  ],
+  "providers": ["crossref", "arxiv", "github"],
+  "per_query": 5
+}
