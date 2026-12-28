@@ -147,8 +147,12 @@ def _arxiv(query: str, limit: int) -> list[dict[str, Any]]:
             node = next((x for x in entry if x.tag.rsplit("}", 1)[-1] == tag), None)
             return node.text if node is not None and node.text else ""
         link_node = next((x for x in entry if x.tag.rsplit("}", 1)[-1] == "id"), None)
-        authors = [x.text or "" for x in entry if x.tag.rsplit("}", 1)[-1] == "author"
-                   for x in x if x.tag.rsplit("}", 1)[-1] == "name"]
+        authors = []
+        for author_node in entry:
+            if author_node.tag.rsplit("}", 1)[-1] == "author":
+                name_node = next((child_node for child_node in author_node if child_node.tag.rsplit("}", 1)[-1] == "name"), None)
+                if name_node is not None and name_node.text:
+                    authors.append(name_node.text)
         output.append(_record("arxiv", query, child("title"), child("id") or (link_node.text if link_node is not None else ""),
                               child("summary"), authors, child("published"), "preprint", child("id")))
         if len(output) >= limit:
