@@ -37,6 +37,25 @@ class DiscussionDiscoveryTests(unittest.TestCase):
 
     @patch("agent.discussion_discovery.PROVIDERS")
     @patch("agent.discussion_discovery.discourse")
+    def test_one_provider_failure_does_not_discard_other_results(self, disc, providers):
+        providers.__getitem__.side_effect = lambda name: (
+            (lambda q, n: (_ for _ in ()).throw(DiscoveryError("temporary API error")))
+            if name == "github_discussions"
+            else (lambda q, n: [{"record_id": "ok", "provider": name, "url": "https://example.org"}])
+        )
+        disc.return_value = []
+        cfg = self.config()
+        cfg["queries"] = ["first", "second"]
+        with tempfile.TemporaryDirectory() as d:
+            with patch("agent.discussion_discovery.time.sleep"):
+                result = discover(cfg, Path(d) / "out.jsonl", 0)
+            rows = (Path(d) / "out.jsonl").read_text().splitlines()
+        self.assertEqual(result["status"], "partial")
+        self.assertEqual(len(result["provider_errors"]), 1)
+        self.assertEqual(len(rows), 1)
+
+    @patch("agent.discussion_discovery.PROVIDERS")
+    @patch("agent.discussion_discovery.discourse")
     def test_pipeline_deduplicates(self, disc, providers):
         providers.__getitem__.side_effect=lambda name: lambda q,n:[{"record_id":"same","provider":name,"url":"https://example.org"}]
         disc.return_value=[{"record_id":"same","provider":"discourse","url":"https://example.org"}]
