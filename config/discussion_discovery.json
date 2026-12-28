@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "queries": [
+    "\"AI agent\" memory",
+    "\"persistent memory\" LLM",
+    "\"AI consciousness\"",
+    "\"model continuity\" OR \"identity continuity\"",
+    "\"self-reflection\" AI model"
+  ],
+  "providers": ["github_discussions", "stackexchange", "hackernews", "discourse"],
+  "per_query": 8,
+  "discourse_sites": ["discuss.huggingface.co", "community.openai.com", "discuss.pytorch.org"]
+}
