@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+reports/
+agent_memory.json
+agent_settings.json
+agent_backups/
+playwright/.auth/
+**/storage-state*.json
