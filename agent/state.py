@@ -63,15 +63,17 @@ class TaskLedger:
                 raise StateError("State ledger contains an invalid task entry.")
             if not isinstance(entry.get("idempotency_key"), str):
                 raise StateError("State ledger entry has no valid idempotency_key.")
+            if not isinstance(entry.get("task_sha256"), str) or len(entry["task_sha256"]) != 64:
+                raise StateError("State ledger entry has no valid task digest.")
             if not isinstance(entry.get("attempts"), int) or entry["attempts"] < 0:
                 raise StateError("State ledger entry has invalid attempts.")
         return data
 
-    def inspect(self, task_id: str, idempotency_key: str) -> tuple[str, dict[str, Any] | None]:
+    def inspect(self, task_id: str, idempotency_key: str, task_sha256: str) -> tuple[str, dict[str, Any] | None]:
         entry = self.data["tasks"].get(task_id)
         if entry is None:
             return "new", None
-        if entry["idempotency_key"] != idempotency_key:
+        if entry["idempotency_key"] != idempotency_key or entry["task_sha256"] != task_sha256:
             return "conflict", entry
         if entry.get("status") == "completed":
             return "completed", entry
