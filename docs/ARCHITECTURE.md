@@ -16,6 +16,7 @@ This is not a model migration system. The model, if later connected, is an inter
 6. Report archive: reports are uploaded as Actions artifacts. They are retained for a limited period and are not the durable memory store.
 7. Reporter/browser bridge (future): delivers a completed report into the designated ChatGPT conversation as a normal user message and returns approved follow-up tasks. It does not extract hidden ChatGPT state.
 8. Human approval gate: required for external publication, account changes, payments, destructive operations, identity verification, and external messages.
+9. Optional Telegram research adapter (`agent/telegram_collector.py`): standalone local MTProto client, not callable by the Actions worker. It is source-allowlisted, consent-gated, bounded, and stores content only in a local SQLite database outside the public repository. It has no global search or cloud upload.
 
 ## Data flow
 
