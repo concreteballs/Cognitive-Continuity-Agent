@@ -64,10 +64,12 @@ def validate_config(data: Any) -> dict[str, Any]:
 
 def _get_json(url: str, accept: str = "application/json") -> Any:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": accept})
+    expected_host = urllib.parse.urlparse(url).hostname
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
-            if len(response.geturl()) > 4096:
-                raise DiscoveryError("Unexpected API redirect URL.")
+            final = urllib.parse.urlparse(response.geturl())
+            if final.scheme != "https" or final.hostname != expected_host:
+                raise DiscoveryError("API redirected outside its official HTTPS host.")
             payload = response.read(MAX_RESPONSE_BYTES + 1)
     except urllib.error.HTTPError as exc:
         if exc.code == 429:
@@ -210,9 +212,8 @@ def main() -> int:
     parser.add_argument("--output", help="Local JSONL output outside the repository.")
     args = parser.parse_args()
     config_path = Path(args.config).expanduser().resolve()
-    repo_root = Path(__file__).resolve().parents[1]
-    if config_path == repo_root or repo_root in config_path.parents:
-        parser.error("Discovery config must be outside the Git repository.")
+    if not config_path.is_file():
+        parser.error("Discovery config file does not exist.")
     try:
         config = json.loads(config_path.read_text(encoding="utf-8"))
         result = discover(config, args.output or (Path.home() / ".local/share/cognitive-continuity-agent/discovered-resources.jsonl"))
