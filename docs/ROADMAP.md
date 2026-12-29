@@ -1,7 +1,7 @@
 # Roadmap — Cognitive Continuity Agent
 
 **Authoritative detail:** [docs/IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)  
-**Plan version:** 2.1 — 2026-12-28
+**Plan version:** 2.2 — 2026-12-29
 
 The goal is to help ChatGPT discover relevant developer/research communities and contact routes, prepare individual outreach, send only after user approval, and track replies. Research-paper discovery is supporting infrastructure, not the project goal.
 
