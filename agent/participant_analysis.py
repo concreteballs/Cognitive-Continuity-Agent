@@ -96,7 +96,7 @@ def main():
     p.add_argument("--input", required=True); p.add_argument("--output", required=True)
     a = p.parse_args()
     rows = [json.loads(line) for line in Path(a.input).read_text(encoding="utf-8").splitlines() if line.strip()]
-    Path(a.output).write_text(json.dumps({"schema_version":1,"participants":analyze(rows)}, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    Path(a.output).write_text(json.dumps({"schema_version":2,"scoring_version":2,"participants":analyze(rows)}, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
 
 if __name__ == "__main__":
     main()
