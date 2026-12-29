@@ -8,7 +8,7 @@ The goal is to help ChatGPT discover relevant developer/research communities and
 ## Current implementation status
 
 - [x] Stage 0 — foundation: task protocol, deterministic Worker, Git inbox, persistent ledger/state, reports, tests, two-run state restoration.
-- [~] Stage 1 — research/discussion sources: public discussion search and initial participant pattern triage implemented. Live run validated 94 unique records with one Discourse provider rate-limit error. Correcting author attribution and separating thread popularity from participant signals before another live validation.
+- [~] Stage 1 — research/discussion sources: public discussion search and initial participant pattern triage implemented. Live run validated 94 unique records with one Discourse provider rate-limit error. Author attribution and participant scoring safeguards corrected; targeted unit tests pass locally. Fresh live validation remains.
 - [ ] Stage 2 — discover relevant people, labs, public professional profiles, and official contact routes after Stage 1 search output is validated.
 - [ ] Stage 3 — persistent venue/contact registry and interaction history.
 - [ ] Stage 4 — Browser Bridge: deliver agent reports to ChatGPT and return approved tasks.
